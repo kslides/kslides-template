@@ -13,7 +13,8 @@ An upkeep release: kslides moves to 1.6.0 and Kotlin to 2.5.0, and this repo is 
 
 ### Changed
 - Upgraded kslides to 1.6.0 (from 1.5.1, by way of 1.5.2) and Kotlin to 2.5.0 (from 2.4.21). Neither kslides release changes its API or behavior, but 1.6.0 is built with Kotlin 2.5.0, so **a project using it needs Kotlin 2.4 or newer**. Its own dependencies move forward too (Ktor 3.6.3, kotlin-css 2026.12.5, kotlinx.serialization 1.13.0).
-- kslides-core 1.6.0 ships the same reveal.js distribution as 1.5.1, so `make sync-revealjs` produces no changes under `docs/revealjs/`. Regenerating `/docs` changes only `docs/letsPlot/slide-33-1.html`, in its random data and container id, and the Graphviz version comment in `docs/kroki/slide-35-1.svg`, so no generated output was recommitted.
+- kslides-core 1.6.0 ships the same reveal.js distribution as 1.5.1, so `make sync-revealjs` produces no changes under `docs/revealjs/`.
+- Regenerated `/docs` under kslides 1.6.0. Only `docs/letsPlot/slide-33-1.html` changed, in its random data and container id, and `docs/kroki/slide-35-1.svg`, in its Graphviz version comment; every other generated file is byte-identical.
 - kslides-export 1.6.0 moves to Playwright 1.66.1 (from 1.63.0), which pins a new Chromium build, so the first `make pdf` after upgrading downloads it once. A CI image that pre-installs Chromium needs its install step rerun.
 - Upgraded the Gradle wrapper to 9.9.4 (from 9.8.1) and the ben-manes versions plugin to 0.67.0 (from 0.66.0). The `make upgrade-wrapper` example in the `Makefile` now shows 9.9.4.
 - Renamed `make docs` to `make slides`. It still runs `./gradlew generateDocs` and writes to `docs/`. **Forks:** update any script that calls `make docs`. Without the target, make finds the `docs/` directory, reports nothing to be done, and exits successfully, so the script would go on without regenerating anything.
