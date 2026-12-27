@@ -4,7 +4,7 @@ import com.kslides.kslides
 /**
  * Static-docs entry point: writes the presentations defined in `Slides.kt` to the filesystem
  * (`docs/` by default) without starting the HTTP server that `main()` in `Slides.kt` also runs.
- * Run it with `make docs` (or `./gradlew generateDocs`).
+ * Run it with `make slides` (or `./gradlew generateDocs`).
  *
  * An `output { }` block replaces the deck's own rather than merging into it, so the deck is first
  * evaluated without emitting anything to read its filesystem settings, which are then carried

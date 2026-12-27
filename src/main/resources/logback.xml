@@ -1,9 +1,12 @@
 <configuration>
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{YYYY-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{10} - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{10} - %msg%n</pattern>
         </encoder>
     </appender>
+
+    <!-- Ktor logs a line per HTTP request; `make pdf` sets this to WARN to keep them out of its output -->
+    <logger name="io.ktor" level="${KTOR_LOG_LEVEL:-INFO}"/>
 
     <root level="INFO">
         <appender-ref ref="STDOUT"/>

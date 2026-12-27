@@ -1,14 +1,16 @@
 [versions]
 ben-manes-versions = "0.67.0"
 jvm = "17"
-kotlin = "2.4.21"
-kslides = "1.5.2"
+kotlin = "2.5.0"
+kslides = "1.6.0"
+logback = "1.6.10"
 shadow = "9.6.1"
 
 [libraries]
 kslides-core = { module = "com.kslides:kslides-core", version.ref = "kslides" }
 kslides-export = { module = "com.kslides:kslides-export", version.ref = "kslides" }
 kslides-letsplot = { module = "com.kslides:kslides-letsplot", version.ref = "kslides" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 [plugins]
 ben-manes-versions = { id = "io.github.ben-manes.versions", version.ref = "ben-manes-versions" }

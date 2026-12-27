@@ -48,6 +48,10 @@ dependencies {
   // Required by the letsPlot{} slide in Slides.kt — drop this if you remove that slide
   implementation(libs.kslides.letsplot)
 
+  // Prints kslides' log output, including the followAlong presenter URLs; configured in
+  // src/main/resources/logback.xml. Without it, SLF4J discards every message.
+  runtimeOnly(libs.logback.classic)
+
   // Headless-Chromium PDF export; used only by the export source set (see exportPdf task below)
   "${exportSourceSet}Implementation"(libs.kslides.export)
 }
@@ -113,7 +117,7 @@ fun Project.configureRevealSync() {
 // Single source of truth lives in the kslides-core JAR (it ships them at
 // classpath path revealjs/**); this task mirrors them onto disk so the
 // generated docs/*.html have working JS/CSS references when published to
-// Netlify / GitHub Pages.
+// GitHub Pages.
   tasks.register<Sync>("syncRevealJs") {
     group = "kslides"
     description = "Unpacks reveal.js assets from the kslides-core JAR into $docsRevealJsDir/."
@@ -149,6 +153,8 @@ fun Project.configurePdfExport() {
     mainClass = exportMainName
     classpath = sourceSets[exportSourceSet].runtimeClasspath
     providers.gradleProperty("deck").orNull?.let { systemProperty("kslides.export.deck", it) }
+    // Read by logback.xml: leaves the temporary server's per-request lines out of the output
+    systemProperty("KTOR_LOG_LEVEL", "WARN")
   }
 
   // Custom source sets are not wired into `check`, so without this a broken Export.kt would stay
