@@ -26,6 +26,9 @@ An upkeep release: kslides moves to 1.6.0 and Kotlin to 2.5.0, and this repo is 
 
 ### Fixed
 - Moved `.nojekyll` from the repo root to `docs/.nojekyll`. GitHub Pages looks for it in the folder it publishes, so at the root it had no effect and Pages still ran `docs/` through Jekyll, which drops files and folders whose names start with `_`. Nothing the sample deck generates has such a name, so the published site is unaffected.
+- Added Logback 1.6.10 as a runtime dependency. `src/main/resources/logback.xml` was already here, but Logback itself was not, so SLF4J warned that no provider was found and discarded everything kslides logged. That included the `followAlong` presenter URLs, so there was no way to see a randomly generated presenter token. The uberjar grows by about 1 MB.
+- `logback.xml` formats the year with `yyyy` instead of the week-based `YYYY`, which printed the next year in the last days of December.
+- `make pdf` hides its temporary server's per-request log lines: `exportPdf` sets `KTOR_LOG_LEVEL=WARN`, which `logback.xml` reads.
 
 ### Documentation
 - README badges: the kslides, Kotlin, and JVM badges now read their versions from `gradle/libs.versions.toml` on `master` (shields.io dynamic TOML badges), so a Dependabot bump updates them with no README edit. Added kslides, JVM, and License badges, and linked the release badge to the releases page.

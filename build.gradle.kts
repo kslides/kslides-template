@@ -48,6 +48,10 @@ dependencies {
   // Required by the letsPlot{} slide in Slides.kt — drop this if you remove that slide
   implementation(libs.kslides.letsplot)
 
+  // Prints kslides' log output, including the followAlong presenter URLs; configured in
+  // src/main/resources/logback.xml. Without it, SLF4J discards every message.
+  runtimeOnly(libs.logback.classic)
+
   // Headless-Chromium PDF export; used only by the export source set (see exportPdf task below)
   "${exportSourceSet}Implementation"(libs.kslides.export)
 }
@@ -149,6 +153,8 @@ fun Project.configurePdfExport() {
     mainClass = exportMainName
     classpath = sourceSets[exportSourceSet].runtimeClasspath
     providers.gradleProperty("deck").orNull?.let { systemProperty("kslides.export.deck", it) }
+    // Read by logback.xml: leaves the temporary server's per-request lines out of the output
+    systemProperty("KTOR_LOG_LEVEL", "WARN")
   }
 
   // Custom source sets are not wired into `check`, so without this a broken Export.kt would stay
