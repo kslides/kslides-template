@@ -113,7 +113,7 @@ fun Project.configureRevealSync() {
 // Single source of truth lives in the kslides-core JAR (it ships them at
 // classpath path revealjs/**); this task mirrors them onto disk so the
 // generated docs/*.html have working JS/CSS references when published to
-// Netlify / GitHub Pages.
+// GitHub Pages.
   tasks.register<Sync>("syncRevealJs") {
     group = "kslides"
     description = "Unpacks reveal.js assets from the kslides-core JAR into $docsRevealJsDir/."

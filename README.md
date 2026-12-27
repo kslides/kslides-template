@@ -4,7 +4,6 @@
 [![kslides version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkslides%2Fkslides-template%2Fmaster%2Fgradle%2Flibs.versions.toml&query=%24.versions.kslides&label=kslides&color=2A9EEE)](https://github.com/kslides/kslides)
 [![Kotlin version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkslides%2Fkslides-template%2Fmaster%2Fgradle%2Flibs.versions.toml&query=%24.versions.kotlin&label=kotlin&color=red&logo=kotlin)](https://kotlinlang.org)
 [![JVM](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkslides%2Fkslides-template%2Fmaster%2Fgradle%2Flibs.versions.toml&query=%24.versions.jvm&label=JVM&color=007396&logo=openjdk&logoColor=white)](https://adoptium.net/)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/ed16ddd9-ab47-4e9d-8e37-807edded7a6e/deploy-status)](https://app.netlify.com/sites/kslides-template/deploys)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 A template repo for authoring [kslides](https://github.com/kslides/kslides) presentation.
@@ -31,9 +30,12 @@ All changes to this template are documented in
 ## Creating Slide Content
 
 Open your newly created kslides repo with [IntelliJ](https://www.jetbrains.com/idea/download/) and edit
-the `src/main/kotlin/Slides.kt` file. The [kslides](https://github.com/kslides/kslides) repo
-[README.md](https://github.com/kslides/kslides/blob/master/README.md)
+the `src/main/kotlin/Slides.kt` file. The kslides documentation at [kslides.com](https://www.kslides.com)
 describes the various _kslides_ blocks.
+
+If a coding agent writes your slides, kslides has a skill for it. In Claude Code, install it with
+`/plugin install kslides --marketplace kslides/kslides`; for other agents, see
+[Using a coding agent](https://www.kslides.com/coding-agents/).
 
 ### What the Sample Deck Demonstrates
 
@@ -75,9 +77,10 @@ releases failed the whole build on them.
 - `src/main/kotlin/Slides.kt` — your deck (the only file most users touch).
 - `src/main/kotlin/playground/HelloWorld.kt` — source loaded by the Kotlin Playground slide.
 - `src/export/kotlin/Export.kt` — PDF-export entry point (see _Exporting to PDF_ below).
-- `src/export/kotlin/Docs.kt` — `make docs` entry point: writes the decks to `docs/` without the HTTP server.
+- `src/export/kotlin/Docs.kt` — `make slides` entry point: writes the decks to `docs/` without the HTTP server.
 - `src/main/resources/public/` — static assets when serving over HTTP.
-- `docs/` — generated HTML and static assets when publishing to GitHub Pages or Netlify.
+- `docs/` — generated HTML and static assets when publishing to GitHub Pages. Keep `docs/.nojekyll`: it stops
+  GitHub Pages from dropping files whose names start with `_`.
 - `gradle/libs.versions.toml` — kslides, Kotlin, plugin, and JVM versions. The Gradle version is in
   `gradle/wrapper/gradle-wrapper.properties`.
 - `.github/dependabot.yml` — weekly dependency-update pull requests (see _Updating kslides_).
@@ -88,7 +91,7 @@ releases failed the whole build on them.
 
 Configured per-presentation in `Slides.kt` via the `output {}` block:
 
-- `enableFileSystem = true` — write static HTML into `/docs` for GitHub Pages or Netlify.
+- `enableFileSystem = true` — write static HTML into `/docs` for GitHub Pages.
 - `enableHttp = true` — run an embedded HTTP server (for local preview, or serving the decks from the uberjar).
 
 Both can be enabled at the same time.
@@ -262,7 +265,7 @@ Make sure to run `./gradlew clean build` after making changes to `/src/main/reso
 ### Images (`docs/images`)
 
 `docs/images/` is the **single source of truth** for image assets. It is committed to git so
-GitHub Pages and Netlify can serve the images directly alongside the generated HTML in `/docs`.
+GitHub Pages can serve the images directly alongside the generated HTML in `/docs`.
 
 To avoid duplicating the same files under `src/main/resources/public/images/`, the Gradle
 `processResources` task (in `build.gradle.kts`) copies `docs/images/` into the resources jar
@@ -280,7 +283,7 @@ To add or update an image:
 The reveal.js distribution lives inside the `kslides-core` JAR (at classpath `revealjs/**`)
 and that JAR is the single source of truth. The `syncRevealJs` Gradle task unpacks those
 assets onto disk at `docs/revealjs/` so the static HTML in `/docs` has working JS/CSS
-references when published to GitHub Pages or Netlify.
+references when published to GitHub Pages.
 
 Run it whenever you bump `kslides-core` in `gradle/libs.versions.toml`:
 
@@ -367,7 +370,11 @@ for the ordinary resources that have no transformer, so they aren't duplicated i
 Your own `src/main/resources/public/` files are packed ahead of kslides-core's, which is why
 replacing `favicon.ico` there overrides the stock one.
 
-## Deployment Options
+## Deployment
+
+This repo is published to GitHub Pages, but you can easily publish your own deck elsewhere. The `docs/`
+folder is a plain static site, so a host such as Netlify can serve it as is, and the uberjar serves
+the decks on `$PORT`, which suits a host such as Heroku.
 
 ### Deploy to GitHub Pages
 
@@ -376,30 +383,16 @@ replacing `favicon.ico` there overrides the stock one.
 3) Under **Source**, choose the _master_ branch and the _/docs_ folder and click on _Save_
 4) Open the _src/main/kotlin/Slides.kt_ file
 5) Ensure the _output{}_ block contains: `enableFileSystem = true` 
-6) Click on the green arrow next to the `fun main()` declaration to run the program and generate the html content in the _/docs_ folder (or run `make docs`, which writes the same files without starting the HTTP server)
+6) Click on the green arrow next to the `fun main()` declaration to run the program and generate the html content in the _/docs_ folder (or run `make slides`, which writes the same files without starting the HTTP server)
 7) Add the newly generated html files in the `/docs` folder to git 
 8) Commit and push the changes to GitHub  
 9) Wait a minute or so and your slides will be available at _https://username.github.io/repo_name/_
 
-### Deploy to Netlify
-
-1) Create an account on [Netlify](https://www.netlify.com/)
-2) Click on _Add a new site_ -> _Import and existing project_
-3) Click on the **GitHub** button and select your slides repo
-4) Go to your Netlify dashboard and click on the newly added repo.
-5) To edit your Netlify subdomain name, click on the **Domain settings** button and then click on the **Options** button 
-6) Your repo already has a _netlify.toml_ file that will instruct Netlify to use your `/docs` folder as an html source
-7) Open the _src/main/kotlin/Slides.kt_ file
-8) Insure `enableFileSystem = true` is set in the _output{}_ block
-9) Click on the green arrow next to the `fun main()` declaration to run the program and generate the html content in the _/docs_ folder (or run `make docs`)
-10) Add the newly generated html files in the `/docs` folder to git
-11) Commit and push the changes to GitHub
-12) Wait a minute or so and your slides will be available at _https://site-name.netlify.app/_
-
 ## Updating kslides
 
 - Bump library, plugin, and JVM versions in `gradle/libs.versions.toml` (not in `build.gradle.kts` or the `Makefile`).
+- kslides 1.6.0 needs Kotlin 2.4 or newer. If your repo is on an older Kotlin, bump `kotlin` along with `kslides`.
 - Upgrade Gradle with `make upgrade-wrapper GRADLE_VERSION=x.y.z`. The version lives only in `gradle/wrapper/gradle-wrapper.properties`.
-- After bumping `kslides-core`, run `make sync-revealjs` (or `./gradlew syncRevealJs`) to refresh `docs/revealjs/` from the new core JAR — otherwise statically-published decks will load stale reveal.js assets. A core bump can add entire plugin directories (kslides 1.2.0 added `docs/revealjs/plugin/mermaid/`), so check `git status` for new files and commit them too.
+- After bumping `kslides-core`, run `make sync-revealjs` (or `./gradlew syncRevealJs`) to refresh `docs/revealjs/` from the new core JAR — otherwise statically-published decks will load stale reveal.js assets. A core bump can add entire plugin directories (kslides 1.2.0 added `docs/revealjs/plugin/mermaid/`), so check `git status` for new files and commit them too. Then run `make slides` to regenerate your decks.
 - `make versions` lists only the out-of-date dependencies (and a newer Gradle release, if there is one); `make versions-all` prints the plugin's full report, up-to-date dependencies included.
-- Dependabot (`.github/dependabot.yml`) opens weekly pull requests for the same updates, including the Gradle wrapper, each held back until the release is a week old. A kslides update arrives as one PR for all three `com.kslides` artifacts. Before or right after merging it, run `make sync-revealjs`, regenerate your decks, and commit both, since Dependabot can do neither. Delete the file if you don't want the PRs.
+- Dependabot (`.github/dependabot.yml`) opens weekly pull requests for the same updates, including the Gradle wrapper, each held back until the release is a week old. A kslides update arrives as one PR for all three `com.kslides` artifacts. Before or right after merging it, run `make sync-revealjs` and `make slides` and commit the results, since Dependabot can do neither. Delete the file if you don't want the PRs.

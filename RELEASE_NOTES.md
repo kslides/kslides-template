@@ -5,13 +5,17 @@ structured per-version diff, see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Unreleased
+## v1.45.0 — 2026-12-27
 
-**Heroku support is gone.** `Procfile`, `system.properties`, `app.json`, the Gradle `stage` task, and the `make stage` / `make build-all` targets are removed, along with the README's _Deploy to Heroku_ section. The uberjar is unchanged, and `make uber` still honours `$PORT`, so it runs on any host that sets one.
+**This repo is no longer published to Netlify or Heroku.** It goes to GitHub Pages only, so the config files and README sections for the other two are removed. You can still easily publish your own deck to either one: on Netlify, serve the `docs/` folder; on Heroku, run the uberjar, which listens on `$PORT`.
 
-**kslides 1.5.2.** A maintenance release with no API changes and no change in behavior. It brings kslides' own dependencies up to date (Ktor 3.6.1, kotlinx.serialization 1.12.0). The one thing you will notice is in `make pdf`: kslides-export moves to Playwright 1.64.0, which pins a new Chromium, so your first export after upgrading downloads it once. reveal.js is unchanged, so `make sync-revealjs` is a no-op, and regenerating `/docs` changes nothing but the Lets-Plot slide's random data. Gradle is now 9.9.1.
+**kslides 1.6.0 and Kotlin 2.5.0.** kslides has no API changes and behaves the same, but it is now built with Kotlin 2.5.0, so your project needs Kotlin 2.4 or newer. The one thing you will notice is in `make pdf`: kslides-export moves to Playwright 1.66.1, which pins a new Chromium, so your first export after upgrading downloads it once. reveal.js is unchanged, so `make sync-revealjs` is a no-op, and regenerating `/docs` changes nothing you can see beyond the Lets-Plot slide's random data. Gradle is now 9.9.4.
 
-> **Forks:** if you deploy to Heroku, keep your `Procfile`, `system.properties`, `app.json`, and `stage` task when you pull this in; v1.44.1 has them if you need them back. For the kslides bump, set `kslides = "1.5.2"` in `gradle/libs.versions.toml`, or merge the Dependabot PR that does it. There is nothing to recommit under `docs/`. If a CI image pre-installs Chromium for `make pdf`, rerun its install step.
+**`make docs` is now `make slides`.** It does the same thing: writes your decks to `docs/` and exits.
+
+**New kslides docs, and a skill for coding agents.** The kslides documentation now lives at [kslides.com](https://www.kslides.com). If a coding agent writes your slides, kslides has a skill that teaches it the DSL: in Claude Code, run `/plugin install kslides --marketplace kslides/kslides`. [Using a coding agent](https://www.kslides.com/coding-agents/) covers other agents.
+
+> **Forks:** if you publish to Netlify, keep your `netlify.toml`. If you publish to Heroku, keep your `Procfile`, `system.properties`, `app.json`, and `stage` task. v1.44.1 has all of them if you need them back. If you publish to GitHub Pages, move `.nojekyll` into `docs/`; at the repo root it had no effect, so Pages would have dropped any file whose name starts with `_`. For the kslides bump, set `kslides = "1.6.0"` and `kotlin = "2.5.0"` in `gradle/libs.versions.toml` (Kotlin 2.4 is the minimum). There is nothing to recommit under `docs/`. If a CI image pre-installs Chromium for `make pdf`, rerun its install step. If a script calls `make docs`, change it to `make slides`: the old name doesn't fail, it just does nothing.
 
 ---
 

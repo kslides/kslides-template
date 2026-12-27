@@ -1,4 +1,4 @@
-.PHONY: default help clean build uberjar uber dist docs clean-docs sync-revealjs \
+.PHONY: default help clean build uberjar uber dist slides clean-docs sync-revealjs \
         pdf clean-pdf versions versions-all upgrade-wrapper _require-gradle-version
 
 # The wrapper's current Gradle version; `make upgrade-wrapper GRADLE_VERSION=x.y.z` moves to another one.
@@ -29,8 +29,7 @@ dist: ## Build a runnable distribution (./gradlew installDist)
 	./gradlew installDist
 
 # The same output `fun main()` in Slides.kt writes, without the HTTP server it also starts.
-# docs is phony because the docs/ directory exists: make would otherwise call it up to date.
-docs: ## Generate the presentations into docs/ without starting the HTTP server
+slides: ## Generate the presentations into docs/ without starting the HTTP server
 	./gradlew generateDocs
 
 clean-docs:
@@ -61,7 +60,7 @@ versions-all: ## The plugin's full dependency report, up-to-date dependencies in
 # Gradle's documented upgrade procedure: the first run rewrites
 # gradle-wrapper.properties using the *old* wrapper jar; the second run
 # regenerates the wrapper itself with the new version.
-# Example: make upgrade-wrapper GRADLE_VERSION=9.9.1
+# Example: make upgrade-wrapper GRADLE_VERSION=9.9.4
 upgrade-wrapper: _require-gradle-version ## Upgrade the Gradle wrapper (GRADLE_VERSION=x.y.z; default: the current one)
 	./gradlew wrapper --gradle-version=$(GRADLE_VERSION) --distribution-type=bin
 	./gradlew wrapper --gradle-version=$(GRADLE_VERSION) --distribution-type=bin

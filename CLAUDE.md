@@ -18,20 +18,20 @@ The Makefile is a thin wrapper over `./gradlew`:
 - `make sync-revealjs` — runs the `syncRevealJs` task (see Architecture)
 - `make pdf` — runs `./gradlew exportPdf`; `make pdf DECK=<name>` forwards `-Pdeck=<name>` to export a single deck. Writes to `build/pdf`
 - `make clean-pdf` — `rm -rf build/pdf`
-- `make docs` — runs `./gradlew generateDocs`, which writes the decks to the deck's `outputDir` (`docs/` by default) and exits, without the HTTP server `fun main()` also starts. `docs` must stay in `.PHONY`: the `docs/` directory exists, so make would otherwise report the target up to date and do nothing
+- `make slides` — runs `./gradlew generateDocs`, which writes the decks to the deck's `outputDir` (`docs/` by default) and exits, without the HTTP server `fun main()` also starts. It was `make docs` before 1.45.0; that name now does nothing and exits 0, because make sees the `docs/` directory and reports nothing to be done
 - `make clean-docs` — deletes the generated decks (`docs/greattalk1`, `docs/greattalk2.html`, `docs/index.html`). It deliberately carries no `##` comment, so it stays out of `make help`; it hard-codes the sample deck's output paths and must be updated whenever a presentation is renamed or added.
 - `make versions` — `./gradlew dependencyUpdates` (ben-manes plugin); must use `--no-configuration-cache --no-parallel`. Prints only what is behind (plus anything that could not be checked and a pending Gradle upgrade), through the custom `outputFormatter { }` in `configureVersions()`
 - `make versions-all` — the same task with `--output-formatter=plain`, the plugin's full report including every up-to-date dependency. The `--output-formatter` flag needs ben-manes 0.66.0 or later; 0.61.0 had no command-line options
 - `make upgrade-wrapper GRADLE_VERSION=x.y.z` — upgrade the Gradle wrapper. Without `GRADLE_VERSION` it re-pins the current version, read from `distributionUrl` in `gradle/wrapper/gradle-wrapper.properties`, which is the only place the Gradle version is kept (see Dependabot below)
 
-Run `fun main()` in `Slides.kt` directly from IntelliJ (green arrow) to generate slides — that's the primary author workflow. `make docs` writes the same files from the command line; `main()` also starts the HTTP server, because the sample deck enables both output modes.
+Run `fun main()` in `Slides.kt` directly from IntelliJ (green arrow) to generate slides — that's the primary author workflow. `make slides` writes the same files from the command line; `main()` also starts the HTTP server, because the sample deck enables both output modes.
 
 There are no tests in this template. `make build` passes `-x test` deliberately.
 
 ## Architecture
 
 **Two output modes, configured per-presentation in `Slides.kt` via the `output {}` block:**
-- `enableFileSystem = true` — generates static HTML into `/docs/` for GitHub Pages or Netlify.
+- `enableFileSystem = true` — generates static HTML into `/docs/` for GitHub Pages.
 - `enableHttp = true` — runs an embedded HTTP server (for local preview, or serving the decks from the uberjar).
 
 Both can be enabled simultaneously.
@@ -42,7 +42,7 @@ Both can be enabled simultaneously.
 
 This is the single most surprising thing about the project — the same logical asset lives in two different locations depending on output mode. Run `./gradlew clean build` after editing `src/main/resources/public/`.
 
-**reveal.js asset sync.** The reveal.js distribution is the single source of truth in the `kslides-core` JAR (at classpath `revealjs/**`). The `syncRevealJs` Gradle task unpacks those into `docs/revealjs/` so static-output decks deployed to GitHub Pages / Netlify have working JS/CSS references. Re-run `make sync-revealjs` after a `kslides-core` upgrade — a core bump can add whole plugin directories (1.2.0 added `plugin/mermaid/`), and the new files have to be committed or statically-published decks break. It is often a no-op: 1.3.0 through 1.5.1 all ship the distribution unchanged from 1.2.0, so run it and check `git status` rather than assuming either way.
+**reveal.js asset sync.** The reveal.js distribution is the single source of truth in the `kslides-core` JAR (at classpath `revealjs/**`). The `syncRevealJs` Gradle task unpacks those into `docs/revealjs/` so static-output decks deployed to GitHub Pages have working JS/CSS references. Re-run `make sync-revealjs` after a `kslides-core` upgrade — a core bump can add whole plugin directories (1.2.0 added `plugin/mermaid/`), and the new files have to be committed or statically-published decks break. It is often a no-op: 1.3.0 through 1.6.0 all ship the distribution unchanged from 1.2.0, so run it and check `git status` rather than assuming either way.
 
 **Link paths are depth-sensitive; asset paths are not.** The template is published under a subpath on GitHub Pages (`https://username.github.io/repo_name/`), so a leading `/` resolves to the account root and misses. As of kslides 1.4.0 the library resolves *asset* paths against the output root from any deck depth — `logo(...)`, `topLeftSvgSrc`/`topRightSvgSrc`, `slideConfig` background image/iframe/video, `favicon`, and the `playground`/`letsPlot`/`diagram` iframes — so those are written relative to `/docs` and must **not** carry a hand-written `../`. Corner *links* (`topLeftHref`, `topRightHref`, `logo(href = )`), paths inside Markdown/HTML slide content, and `menuConfig { themesPath }` are still emitted verbatim, so they are written relative to the deck. That is why the sample deck's three 🔙 links do not share a value: `"../#/otherslides"` for the two presentations under `greattalk1/`, `"./#/otherslides"` for `greattalk2.html` at the root. Don't "simplify" them into one, and use `"./"` rather than `"/"` for the default `topRightHref` — it is identical under HTTP, where the deck is already served from the root.
 
@@ -59,7 +59,7 @@ someone runs `make pdf`; and `Slides.kt` exposes the deck as
 `fun templateSlides(): KSlides.() -> Unit` rather than inlining it in `main()` precisely so every
 entry point shares one definition — don't "simplify" that back into `main()`.
 
-**`make docs` shares the export source set.** `src/export/kotlin/Docs.kt` (run by the
+**`make slides` shares the export source set.** `src/export/kotlin/Docs.kt` (run by the
 `generateDocs` task in `configureDocs()`) sits beside `Export.kt` so it stays out of the uberjar.
 It cannot simply append `output { enableHttp = false }` to the deck: `output { }` *replaces* the
 deck's block rather than merging into it, and the stored block and `writeSlidesToFileSystem` are
@@ -78,20 +78,19 @@ kslides release adds another filesystem setting to `OutputConfig`, add it to tha
 
 **Slide-level CSS.** For what the config blocks don't cover, deck CSS is accumulated with `css += """…"""` — at the `kslides { }` level for all presentations, at the `presentation { }` level for one. Individual slides opt into a rule via `classes += "name"`, which lands as a class on the generated `<section>`. Reserve this for genuinely custom styling; if a config property exists, use it.
 
-**Deployment artifacts already wired in:**
-- `netlify.toml` — points Netlify at `docs/` as the publish base
-- `.nojekyll` — disables Jekyll on GitHub Pages so reveal.js's `_*` paths aren't filtered
+**This repo is published only to GitHub Pages**, served from `docs/` on `master`. Forks can publish anywhere, but don't add host-specific config here. Already wired in:
+- `docs/.nojekyll` — disables Jekyll on GitHub Pages, which would otherwise drop any `_*` path. It must stay in `docs/`: GitHub looks for it in the folder it publishes, not at the repo root
 
 **Dependabot.** `.github/dependabot.yml` opens weekly Gradle version-update PRs (7-day cooldown) for `gradle/libs.versions.toml` and the Gradle wrapper. The three `com.kslides:*` artifacts share one `version.ref`, so they are grouped into one PR whatever the update type; everything else is grouped by minor/patch. Two things follow from it:
 - The Gradle version lives only in `gradle-wrapper.properties`. Dependabot's wrapper PRs rewrite that file (and `gradlew`, `gradlew.bat`, the wrapper jar) but cannot see an unreferenced key in the version catalog, so the template no longer keeps a `gradle-wrapper` key there: a stale copy would have made the next `make upgrade-wrapper` quietly downgrade the wrapper. Don't reintroduce it.
-- A kslides PR is not done when it merges. Dependabot cannot run `make sync-revealjs` or regenerate the decks, so do both on the PR branch (or right after) and commit the results.
+- A kslides PR is not done when it merges. Dependabot cannot run `make sync-revealjs` or `make slides`, so do both on the PR branch (or right after) and commit the results. `make slides` always rewrites the Lets-Plot slide (random data) and sometimes a version comment in the Kroki SVG; don't commit those alone.
 
 Forks inherit the file, and with it the PRs; deleting it opts a fork out. Validate edits with `uvx check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml`.
 
 ## Build configuration
 
 - Kotlin DSL (`build.gradle.kts`, `settings.gradle.kts`).
-- Version catalog in `gradle/libs.versions.toml` — bump kslides/kotlin/shadow/jvm there, not in `build.gradle.kts` or the `Makefile`. The `jvm` key drives `jvmToolchain(...)`. The Gradle version is the exception: it lives only in `gradle/wrapper/gradle-wrapper.properties`, and `make upgrade-wrapper GRADLE_VERSION=x.y.z` changes it.
+- Version catalog in `gradle/libs.versions.toml` — bump kslides/kotlin/shadow/jvm there, not in `build.gradle.kts` or the `Makefile`. The `jvm` key drives `jvmToolchain(...)`. Keep `kotlin` within one minor version of the Kotlin that kslides was built with (2.5.0 for kslides 1.6.0, so 2.4 is the oldest that works): an older compiler can't read its metadata. The Gradle version is the exception: it lives only in `gradle/wrapper/gradle-wrapper.properties`, and `make upgrade-wrapper GRADLE_VERSION=x.y.z` changes it.
 - JVM toolchain: pulled from `libs.versions.jvm` (currently `17`; foojay resolver convention; users without a local JDK get one auto-provisioned).
 - `group` and `version` live in `gradle.properties` (Gradle auto-binds them to `Project.group` / `Project.version`). `version` is the *template* version, not the kslides library version (which lives in `libs.versions.toml`). Keep them distinct.
 - `mainName` in `build.gradle.kts` (currently `"SlidesKt"`) must match the Kotlin file users want to serve over HTTP. The comment above it is the documented extension point for forks.

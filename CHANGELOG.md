@@ -7,16 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.45.0] - 2026-12-27
+
+An upkeep release: kslides moves to 1.6.0 and Kotlin to 2.5.0, and this repo is now published only to GitHub Pages.
+
 ### Changed
-- Upgraded kslides to 1.5.2 (from 1.5.1). 1.5.2 changes no API and no behavior; it moves kslides' own dependencies forward (Ktor 3.6.1, kotlin-css 2026.11.1, kotlinx.serialization 1.12.0). kslides-core 1.5.2 ships the same reveal.js distribution as 1.5.1, so `make sync-revealjs` produces no changes under `docs/revealjs/`. Regenerating `/docs` with `make docs` changes only `docs/letsPlot/slide-33-1.html`, and only in its random data and container id, so no generated output was recommitted.
-- kslides-export 1.5.2 moves to Playwright 1.64.0 (from 1.63.0), which pins a new Chromium build, so the first `make pdf` after upgrading downloads it once. A CI image that pre-installs Chromium needs its install step rerun.
-- Upgraded the Gradle wrapper to 9.9.1 (from 9.8.1, by way of 9.8.2) and the ben-manes versions plugin to 0.67.0 (from 0.66.0). The `make upgrade-wrapper` example in the `Makefile` now shows 9.9.1.
+- Upgraded kslides to 1.6.0 (from 1.5.1, by way of 1.5.2) and Kotlin to 2.5.0 (from 2.4.21). Neither kslides release changes its API or behavior, but 1.6.0 is built with Kotlin 2.5.0, so **a project using it needs Kotlin 2.4 or newer**. Its own dependencies move forward too (Ktor 3.6.3, kotlin-css 2026.12.5, kotlinx.serialization 1.13.0).
+- kslides-core 1.6.0 ships the same reveal.js distribution as 1.5.1, so `make sync-revealjs` produces no changes under `docs/revealjs/`. Regenerating `/docs` changes only `docs/letsPlot/slide-33-1.html`, in its random data and container id, and the Graphviz version comment in `docs/kroki/slide-35-1.svg`, so no generated output was recommitted.
+- kslides-export 1.6.0 moves to Playwright 1.66.1 (from 1.63.0), which pins a new Chromium build, so the first `make pdf` after upgrading downloads it once. A CI image that pre-installs Chromium needs its install step rerun.
+- Upgraded the Gradle wrapper to 9.9.4 (from 9.8.1) and the ben-manes versions plugin to 0.67.0 (from 0.66.0). The `make upgrade-wrapper` example in the `Makefile` now shows 9.9.4.
+- Renamed `make docs` to `make slides`. It still runs `./gradlew generateDocs` and writes to `docs/`. **Forks:** update any script that calls `make docs`. Without the target, make finds the `docs/` directory, reports nothing to be done, and exits successfully, so the script would go on without regenerating anything.
 
 ### Removed
-- Heroku support: `Procfile`, `system.properties`, `app.json`, the Gradle `stage` task, and the `make stage` / `make build-all` targets, along with the README's "Deploy to Heroku" section. `make uber` still honours `$PORT`, so the uberjar runs on any host that sets it.
+- This repo is no longer published to Netlify or Heroku, only to GitHub Pages. You can still easily publish your own deck to either one: `docs/` is a plain static site, and the uberjar serves the decks on `$PORT`. The files that were here only for those two hosts are gone:
+  - **Netlify:** `netlify.toml`, and the README's status badge and "Deploy to Netlify" section.
+  - **Heroku:** `Procfile`, `system.properties`, `app.json`, the Gradle `stage` task, the `make stage` / `make build-all` targets, and the README's "Deploy to Heroku" section.
+
+### Fixed
+- Moved `.nojekyll` from the repo root to `docs/.nojekyll`. GitHub Pages looks for it in the folder it publishes, so at the root it had no effect and Pages still ran `docs/` through Jekyll, which drops files and folders whose names start with `_`. Nothing the sample deck generates has such a name, so the published site is unaffected.
 
 ### Documentation
 - README badges: the kslides, Kotlin, and JVM badges now read their versions from `gradle/libs.versions.toml` on `master` (shields.io dynamic TOML badges), so a Dependabot bump updates them with no README edit. Added kslides, JVM, and License badges, and linked the release badge to the releases page.
+- `README.md` and `llms.txt` point to the kslides documentation's new home, [kslides.com](https://www.kslides.com), and to the [skill for coding agents](https://www.kslides.com/coding-agents/) that arrived with kslides 1.6.0.
+- The upgrade steps in `README.md`, `CLAUDE.md`, and `llms.txt` give the Kotlin 2.4 minimum and name `make slides` as the way to regenerate the decks.
 
 ## [1.44.1] - 2026-10-13
 
@@ -323,7 +336,8 @@ released tag (1.2.1).
 ### 2021-02-15 — Initial commit
 - Repository created.
 
-[Unreleased]: https://github.com/kslides/kslides-template/compare/1.44.1...HEAD
+[Unreleased]: https://github.com/kslides/kslides-template/compare/1.45.0...HEAD
+[1.45.0]: https://github.com/kslides/kslides-template/compare/1.44.1...1.45.0
 [1.44.1]: https://github.com/kslides/kslides-template/compare/1.44.0...1.44.1
 [1.44.0]: https://github.com/kslides/kslides-template/compare/1.43.0...1.44.0
 [1.43.0]: https://github.com/kslides/kslides-template/compare/1.42.0...1.43.0

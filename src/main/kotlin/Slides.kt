@@ -69,7 +69,7 @@ fun templateSlides(): KSlides.() -> Unit =
       )
 
     output {
-      // Write the presentation's html files to /docs for GitHub Pages or netlify.com
+      // Write the presentation's html files to /docs for GitHub Pages
       enableFileSystem = true
 
       // Also serve the presentations over HTTP
