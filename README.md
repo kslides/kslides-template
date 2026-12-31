@@ -391,7 +391,7 @@ the decks on `$PORT`, which suits a host such as Heroku.
 ## Updating kslides
 
 - Bump library, plugin, and JVM versions in `gradle/libs.versions.toml` (not in `build.gradle.kts` or the `Makefile`).
-- kslides 1.6.0 needs Kotlin 2.4 or newer. If your repo is on an older Kotlin, bump `kotlin` along with `kslides`.
+- kslides 1.6.0 and later need Kotlin 2.4 or newer. If your repo is on an older Kotlin, bump `kotlin` along with `kslides`.
 - Upgrade Gradle with `make upgrade-wrapper GRADLE_VERSION=x.y.z`. The version lives only in `gradle/wrapper/gradle-wrapper.properties`.
 - After bumping `kslides-core`, run `make sync-revealjs` (or `./gradlew syncRevealJs`) to refresh `docs/revealjs/` from the new core JAR — otherwise statically-published decks will load stale reveal.js assets. A core bump can add entire plugin directories (kslides 1.2.0 added `docs/revealjs/plugin/mermaid/`), so check `git status` for new files and commit them too. Then run `make slides` to regenerate your decks.
 - `make versions` lists only the out-of-date dependencies (and a newer Gradle release, if there is one); `make versions-all` prints the plugin's full report, up-to-date dependencies included.
