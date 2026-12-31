@@ -2,7 +2,7 @@
 ben-manes-versions = "0.67.0"
 jvm = "17"
 kotlin = "2.5.0"
-kslides = "1.6.0"
+kslides = "1.6.1"
 logback = "1.6.10"
 shadow = "9.6.1"
 

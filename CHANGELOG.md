@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.45.1] - 2026-12-31
+
+A dependency release: kslides moves to 1.6.1. Nothing else in the template changes.
+
+### Changed
+- Upgraded kslides to 1.6.1 (from 1.6.0). Its API and behavior are the same as 1.6.0's; the release only refreshes two of its own dependencies, srcref (2.5.1, from 2.5.0) and common-utils (6.2.0, from 6.1.0). The Kotlin 2.4 minimum still applies.
+- kslides-core 1.6.1 ships the same reveal.js distribution as 1.6.0, so `make sync-revealjs` produces no changes under `docs/revealjs/`. kslides-export 1.6.1 stays on Playwright 1.66.1, so `make pdf` has no new Chromium to download.
+- Regenerated `/docs` under kslides 1.6.1. Only `docs/letsPlot/slide-33-1.html` changed, in its random data and container id; every other generated file is byte-identical.
+
 ## [1.45.0] - 2026-12-27
 
 An upkeep release: kslides moves to 1.6.0 and Kotlin to 2.5.0, and this repo is now published only to GitHub Pages.
@@ -340,7 +349,8 @@ released tag (1.2.1).
 ### 2021-02-15 — Initial commit
 - Repository created.
 
-[Unreleased]: https://github.com/kslides/kslides-template/compare/1.45.0...HEAD
+[Unreleased]: https://github.com/kslides/kslides-template/compare/1.45.1...HEAD
+[1.45.1]: https://github.com/kslides/kslides-template/compare/1.45.0...1.45.1
 [1.45.0]: https://github.com/kslides/kslides-template/compare/1.44.1...1.45.0
 [1.44.1]: https://github.com/kslides/kslides-template/compare/1.44.0...1.44.1
 [1.44.0]: https://github.com/kslides/kslides-template/compare/1.43.0...1.44.0

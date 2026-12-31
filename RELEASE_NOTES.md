@@ -5,6 +5,14 @@ structured per-version diff, see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
+## v1.45.1 — 2026-12-31
+
+**kslides 1.6.1.** That is the whole release. kslides has no API changes and behaves the same as 1.6.0; it only refreshes two of its own dependencies, so there is no hurry to upgrade. reveal.js and Playwright are unchanged, so `make sync-revealjs` is a no-op and `make pdf` has nothing new to download. Regenerating `/docs` changes nothing but the Lets-Plot slide's random data.
+
+> **Forks:** set `kslides = "1.6.1"` in `gradle/libs.versions.toml`. There is nothing to recommit under `docs/`. If you are coming from kslides 1.5.x or earlier, you also need Kotlin 2.4 or newer; see the v1.45.0 notes below.
+
+---
+
 ## v1.45.0 — 2026-12-27
 
 **This repo is no longer published to Netlify or Heroku.** It goes to GitHub Pages only, so the config files and README sections for the other two are removed. You can still easily publish your own deck to either one: on Netlify, serve the `docs/` folder; on Heroku, run the uberjar, which listens on `$PORT`.
